@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/form_widgets.dart';
+import '../widgets/accessibility_prompt.dart';
 import 'add_account_sheet.dart';
 import 'manage_accounts_screen.dart';
 import 'reminder_screen.dart';
@@ -53,6 +54,10 @@ class DashboardTab extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 18),
+            if (!appState.accessibilityEnabled) ...[
+              _AccessibilityBanner(),
+              const SizedBox(height: 14),
+            ],
             _ProtectionCard(),
             const SizedBox(height: 14),
             Row(
@@ -60,7 +65,7 @@ class DashboardTab extends StatelessWidget {
                 Expanded(
                   child: _StatCard(
                     icon: Icons.calendar_month_rounded,
-                    value: '${appState.daysProtected}',
+                    value: '${appState.stats.daysProtected}',
                     label: 'Days Protected',
                   ),
                 ),
@@ -110,6 +115,32 @@ class DashboardTab extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Shown until the accessibility permission is on: without it nothing is
+/// watching, so the Protection switch alone would be misleading.
+class _AccessibilityBanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SoftCard(
+      color: const Color(0xFFFFF1DC),
+      onTap: () => showAccessibilityDisclosure(context),
+      child: const Row(
+        children: [
+          Icon(Icons.info_outline_rounded, color: Color(0xFFB36B00)),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Protection is paused. Turn on Unstalk in Accessibility '
+              'settings so it can notice searches.',
+              style: TextStyle(color: AppColors.ink, height: 1.3),
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: AppColors.ink),
+        ],
+      ),
     );
   }
 }
