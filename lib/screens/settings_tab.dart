@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/form_widgets.dart';
+import '../state/app_state.dart';
+import '../native/native_bridge.dart';
+import '../widgets/accessibility_prompt.dart';
 import 'login_screen.dart';
 import 'reminder_screen.dart';
 
@@ -20,6 +23,43 @@ class _SettingsTabState extends State<SettingsTab> {
       ..showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  Future<void> _testSiren() async {
+    final played = await NativeBridge.previewSiren();
+    if (!played) {
+      _toast('Siren is muted: switch your phone out of silent or vibrate.');
+    }
+  }
+
+  Future<void> _confirmClear() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFFF7F2FF),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text('Clear progress history?'),
+        content: const Text(
+          'This permanently deletes your counts and streak from this phone. '
+          'Your account list stays. This can\u2019t be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await appState.clearHistory();
+      _toast('Progress history cleared.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -34,6 +74,23 @@ class _SettingsTabState extends State<SettingsTab> {
             subtitle: 'Show the pause card when a target is searched',
             value: _reminders,
             onChanged: (v) => setState(() => _reminders = v),
+          ),
+          ListenableBuilder(
+            listenable: appState,
+            builder: (context, _) => _SwitchRow(
+              icon: Icons.campaign_outlined,
+              title: 'Siren sound',
+              subtitle: 'A short police siren with the card. Muted when your '
+                  'phone is on silent or vibrate.',
+              value: appState.sirenOn,
+              onChanged: appState.setSiren,
+            ),
+          ),
+          _NavRow(
+            icon: Icons.volume_up_outlined,
+            title: 'Test siren',
+            subtitle: 'Plays for a few seconds at your media volume',
+            onTap: _testSiren,
           ),
           _NavRow(
             icon: Icons.theater_comedy_outlined,
@@ -52,11 +109,22 @@ class _SettingsTabState extends State<SettingsTab> {
         ]),
         const SizedBox(height: 16),
         _group([
+          ListenableBuilder(
+            listenable: appState,
+            builder: (context, _) => _NavRow(
+              icon: Icons.accessibility_new_rounded,
+              title: 'Accessibility permission',
+              subtitle: appState.accessibilityEnabled
+                  ? 'On \u2013 Unstalk can notice searches'
+                  : 'Off \u2013 tap to turn on',
+              onTap: () => showAccessibilityDisclosure(context),
+            ),
+          ),
           _NavRow(
-            icon: Icons.accessibility_new_rounded,
-            title: 'Accessibility permission',
-            subtitle: 'Needed to notice searches inside Instagram',
-            onTap: () => _toast('Connected to Android settings in Phase 5.'),
+            icon: Icons.delete_outline_rounded,
+            title: 'Clear progress history',
+            subtitle: 'Deletes counts and streaks from this phone',
+            onTap: _confirmClear,
           ),
           _NavRow(
             icon: Icons.lock_outline_rounded,
