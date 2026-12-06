@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
 import 'dashboard_tab.dart';
@@ -13,10 +14,36 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _index = 0;
 
-  void goTo(int i) => setState(() => _index = i);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    appState.refreshAccessibility();
+    appState.refreshProgress();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // The user comes back from Android's Accessibility settings: re-check.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      appState.refreshAccessibility();
+      appState.refreshProgress(); // interventions happen while we're closed
+    }
+  }
+
+  void goTo(int i) {
+    setState(() => _index = i);
+    appState.refreshProgress();
+  }
 
   @override
   Widget build(BuildContext context) {
