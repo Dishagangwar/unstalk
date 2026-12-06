@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unstalk/screens/home_shell.dart';
 import 'package:unstalk/screens/login_screen.dart';
 import 'package:unstalk/screens/onboarding_screen.dart';
+import 'package:unstalk/screens/progress_tab.dart';
 import 'package:unstalk/screens/splash_screen.dart';
 import 'package:unstalk/state/app_state.dart';
 import 'package:unstalk/theme/app_theme.dart';
@@ -37,7 +38,8 @@ void main() {
       expect(s.validateUsername('   '), isNotNull);
       expect(s.validateUsername('bad name'), isNotNull);
       expect(s.validateUsername('x' * 31), isNotNull);
-      expect(s.validateUsername('SAMPLE.account'), isNotNull); // duplicate
+      s.accounts.add('taken.name');
+      expect(s.validateUsername('TAKEN.name'), isNotNull); // duplicate
     });
   });
 
@@ -82,6 +84,7 @@ void main() {
 
   testWidgets('dashboard: add an account updates the list', (tester) async {
     _phone(tester);
+    tester.view.physicalSize = const Size(412, 1400); // tall: banner + list
     await tester.pumpWidget(_app(const HomeShell()));
     final before = appState.accounts.length;
     await tester.tap(find.text('Add an Account'));
@@ -91,5 +94,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(appState.accounts.length, before + 1);
     expect(appState.accounts, contains('brand.new'));
+  });
+
+  testWidgets('progress with no history shows zeros, not sample data',
+      (tester) async {
+    _phone(tester);
+    tester.view.physicalSize = const Size(412, 1400);
+    await tester.pumpWidget(_app(const Scaffold(body: ProgressTab())));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('No streak yet'), findsOneWidget);
+    expect(find.text('Nothing caught in the last 7 days.'), findsOneWidget);
+    expect(find.text('Searches caught'), findsOneWidget);
   });
 }

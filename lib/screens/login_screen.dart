@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
@@ -35,6 +36,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void _login() {
     if (!_formKey.currentState!.validate()) return;
     // Phase 4: Firebase Authentication goes here.
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const HomeShell()),
+    );
+  }
+
+  void _skipLogin() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const HomeShell()),
     );
@@ -134,6 +141,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Google sign-in arrives with Firebase (Phase 4).',
                       ),
                     ),
+                    if (kDebugMode) ...[
+                      const SizedBox(height: 10),
+                      // Dev shortcut: compiled out of release builds.
+                      TextButton.icon(
+                        onPressed: _skipLogin,
+                        icon: const Icon(Icons.bug_report_outlined, size: 18),
+                        label: const Text('Skip login (debug only)'),
+                      ),
+                    ],
                     const SizedBox(height: 26),
                     Wrap(
                       alignment: WrapAlignment.center,
