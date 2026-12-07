@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shown by Android on the Accessibility settings page. Keep it plain and honest. -->
-    <string name="accessibility_description">Unstalk watches only the Instagram search box. When you type a username you chose to avoid, it shows a gentle pause reminder. It never reads, stores or sends anything else from Instagram.</string>
+    <string name="accessibility_description">Unstalk watches only Instagram search: what you type in the search box and which result you tap there. When it is a username you chose to avoid, it shows a gentle pause reminder. It stores and sends nothing from Instagram.</string>
 </resources>
