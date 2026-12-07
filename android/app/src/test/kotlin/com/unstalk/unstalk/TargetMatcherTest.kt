@@ -45,4 +45,14 @@ class TargetMatcherTest {
         assertTrue(m.matches("ritisha.kh"))
         assertFalse(m.matches("someone"))
     }
+
+    @Test fun tappedLabelMustBeExactlyTheUsername() {
+        val m = TargetMatcher(listOf("ritisha.kh"))
+        assertTrue(m.isUsername("ritisha.kh"))
+        assertTrue(m.isUsername(" @Ritisha.KH "))
+        assertFalse(m.isUsername("ritisha"))
+        assertFalse(m.isUsername("ritisha.kh2"))
+        assertFalse(m.isUsername("Followed by ritisha.kh"))
+        assertFalse(m.isUsername(""))
+    }
 }
