@@ -16,9 +16,9 @@ Future<void> showAccessibilityDisclosure(BuildContext context) async {
         style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
       ),
       content: const Text(
-        'Unstalk uses Android’s Accessibility service to watch only the '
-        'Instagram search box. When you type a username from your list, it '
-        'shows a gentle pause.\n\n'
+        'Unstalk uses Android’s Accessibility service to watch only '
+        'Instagram search. When you type a username from your list, or tap '
+        'it in the search results, it shows a gentle pause.\n\n'
         '• It does not read your feed, messages or comments.\n'
         '• It stores and sends nothing from Instagram.\n'
         '• Your list stays on this device.\n\n'
