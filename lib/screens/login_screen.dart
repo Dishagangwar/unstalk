@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import '../config/demo_account.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_background.dart';
 import '../widgets/form_widgets.dart';
@@ -35,7 +36,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _login() {
     if (!_formKey.currentState!.validate()) return;
-    // Phase 4: Firebase Authentication goes here.
+    // Phase 4: Firebase Authentication replaces this demo check.
+    if (!DemoAccount.matches(_identifier.text, _password.text)) {
+      _toast('Wrong email or password. Only the demo account works for now.');
+      return;
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const HomeShell()),
     );

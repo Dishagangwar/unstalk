@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unstalk/config/demo_account.dart';
 import 'package:unstalk/screens/home_shell.dart';
 import 'package:unstalk/screens/login_screen.dart';
 import 'package:unstalk/screens/onboarding_screen.dart';
@@ -74,8 +75,14 @@ void main() {
     expect(find.text('Enter your email address'), findsWidgets);
 
     await tester.enterText(
-        find.byType(TextFormField).at(0), 'me@example.com');
-    await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+        find.byType(TextFormField).at(0), DemoAccount.email);
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
+    await tester.tap(find.text('Log In'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeShell), findsNothing);
+
+    await tester.enterText(
+        find.byType(TextFormField).at(1), DemoAccount.password);
     await tester.tap(find.text('Log In'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeShell), findsOneWidget);
